@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ResidenteApp — Sistema Clínico de Supervivencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1D9E75;--green-bg:#E1F5EE;--green-dark:#085041;
+  --yellow:#BA7517;--yellow-bg:#FAEEDA;--yellow-dark:#633806;
+  --red:#A32D2D;--red-bg:#FCEBEB;--red-dark:#501313;
+  --blue:#185FA5;--blue-bg:#E6F1FB;--blue-dark:#042C53;
+  --gray:#2C2C2A;--gray-mid:#888780;--gray-light:#F1EFE8;
+  --bg:#f9f8f5;--surface:#ffffff;--border:#e5e3dc;
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#ababab;
+  --radius:12px;--radius-sm:8px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#18181a;--surface:#222224;--border:#38383a;
+    --text:#f0efea;--text2:#aaa9a5;--text3:#555;
+    --gray-light:#2a2a2c;
+  }
+}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* HEADER */
+.app-header{
+  background:var(--gray);padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.app-logo{color:#fff;font-size:17px;font-weight:800;letter-spacing:-0.02em}
+.app-logo span{color:#5DCAA5}
+.app-version{font-size:10px;font-weight:600;color:#ffffff55;letter-spacing:.08em;text-transform:uppercase}
+
+/* TABS */
+.tab-bar{
+  display:flex;background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:49px;z-index:99;
+  overflow-x:auto;scrollbar-width:none;
+}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{
+  flex:1;min-width:80px;padding:12px 6px;text-align:center;
+  font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer;
+  color:var(--text2);border-bottom:2px solid transparent;
+  transition:all .2s;text-transform:uppercase;white-space:nowrap;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.tab i{font-size:18px}
+.tab.active{color:var(--text);border-bottom:2px solid var(--text)}
+
+/* SECTIONS */
+.section{display:none;padding:16px;max-width:780px;margin:0 auto}
+.section.active{display:block}
+
+/* SEARCH BAR */
+.search-bar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;
+}
+.search-bar i{font-size:18px;color:var(--text3)}
+.search-bar input{
+  border:none;background:transparent;font-size:14px;
+  font-family:'Syne',sans-serif;color:var(--text);flex:1;outline:none;
+}
+.search-bar input::placeholder{color:var(--text3)}
+
+/* QUICK TAGS */
+.tags{margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{
+  display:inline-block;padding:5px 11px;border-radius:20px;
+  font-size:11px;font-weight:600;cursor:pointer;
+  background:var(--surface);color:var(--text2);
+  border:1px solid var(--border);transition:all .15s;
+}
+.tag:hover{background:var(--gray-light)}
+
+/* RESULT CARD */
+.result-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;
+}
+.result-card h3{
+  font-size:11px;font-weight:600;color:var(--text2);
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;
+}
+.q-item{padding:10px 0;border-top:1px solid var(--border)}
+.q-item:first-of-type{border-top:none}
+.q-label{font-size:11px;font-weight:600;color:var(--blue);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.q-text{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:6px}
+.q-answer{
+  font-size:12px;color:var(--text2);
+  font-family:'JetBrains Mono',monospace;
+  background:var(--gray-light);padding:8px 12px;
+  border-radius:var(--radius-sm);border-left:2px solid var(--blue);line-height:1.6;
+}
+
+/* PANIC BUTTONS */
+.panic-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+.panic-btn{
+  padding:18px 20px;border-radius:var(--radius);border:none;cursor:pointer;
+  text-align:left;transition:transform .15s;position:relative;overflow:hidden;
+  font-family:'Syne',sans-serif;width:100%;
+}
+.panic-btn:active{transform:scale(.97)}
+.panic-btn.green{background:var(--green-bg)}
+.panic-btn.yellow{background:var(--yellow-bg)}
+.panic-btn.red{background:var(--red-bg)}
+.pbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.panic-btn.green .pbl{color:var(--green-dark)}
+.panic-btn.yellow .pbl{color:var(--yellow-dark)}
+.panic-btn.red .pbl{color:var(--red-dark)}
+.pbt{font-size:17px;font-weight:800;line-height:1.2}
+.panic-btn.green .pbt{color:var(--green-dark)}
+.panic-btn.yellow .pbt{color:var(--yellow-dark)}
+.panic-btn.red .pbt{color:var(--red-dark)}
+.pbs{font-size:12px;margin-top:4px;opacity:.7}
+.panic-btn.green .pbs{color:var(--green-dark)}
+.panic-btn.yellow .pbs{color:var(--yellow-dark)}
+.panic-btn.red .pbs{color:var(--red-dark)}
+.panic-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:34px;opacity:.12}
+
+/* SCRIPT MODAL */
+.script-modal{
+  display:none;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;margin-top:-4px;margin-bottom:14px;
+}
+.script-modal.visible{display:block}
+.script-modal h4{
+  font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+  font-weight:600;color:var(--text2);margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.script-box{
+  font-size:14px;line-height:1.7;color:var(--text);
+  background:var(--gray-light);border-radius:var(--radius-sm);padding:14px;
+}
+.variable{
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+  padding:1px 5px;border-radius:4px;
+}
+.variable.green{background:var(--green-bg);color:var(--green-dark)}
+.variable.yellow{background:var(--yellow-bg);color:var(--yellow-dark)}
+.variable.red{background:var(--red-bg);color:var(--red-dark)}
+.copy-btn{
+  margin-top:10px;display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--surface);
+  cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);
+  font-family:'Syne',sans-serif;transition:all .15s;
+}
+.copy-btn:hover{background:var(--gray-light)}
+
+/* ALERT BUTTONS */
+.alert-btn{
+  padding:16px;border-radius:var(--radius);border:none;cursor:pointer;
+  text-align:left;font-family:'Syne',sans-serif;transition:transform .15s;
+  margin-bottom:10px;width:100%;
+}
+.alert-btn:active{transform:scale(.97)}
+.alert-btn.r{background:var(--red-bg)}
+.alert-btn.y{background:var(--yellow-bg)}
+.alert-btn.b{background:var(--blue-bg)}
+.alert-btn .al{font-size:15px;font-weight:800}
+.alert-btn.r .al{color:var(--red-dark)}
+.alert-btn.y .al{color:var(--yellow-dark)}
+.alert-btn.b .al{color:var(--blue-dark)}
+.alert-btn .as{font-size:12px;margin-top:3px;opacity:.7}
+.alert-btn.r .as{color:var(--red-dark)}
+.alert-btn.y .as{color:var(--yellow-dark)}
+.alert-btn.b .as{color:var(--blue-dark)}
+
+/* CHECKLIST */
+.checklist-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
+.checklist-item:first-of-type{border-top:none}
+.check-circle{
+  width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border);
+  cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;margin-top:2px;
+}
+.check-circle.checked{background:var(--green);border-color:var(--green)}
+.check-circle i{font-size:11px;color:#fff;display:none}
+.check-circle.checked i{display:block}
+.check-text{font-size:13px;color:var(--text);line-height:1.5}
+.check-text.done{text-decoration:line-through;color:var(--text3)}
+
+/* SIMULADOR */
+.mod-selector{display:flex;gap:8px;margin-bottom:14px}
+.mod-btn{
+  flex:1;padding:10px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--surface);
+  font-size:12px;font-weight:600;cursor:pointer;
+  font-family:'Syne',sans-serif;color:var(--text2);transition:all .15s;text-align:center;
+}
+.mod-btn.active{background:var(--gray);color:#fff;border-color:var(--gray)}
+
+.score-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.score-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:10px 12px;text-align:center;
+}
+.score-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);font-weight:600}
+.score-num{font-size:22px;font-weight:800;color:var(--text);margin-top:2px}
+.score-num.g{color:var(--green)}
+.score-num.y{color:var(--yellow)}
+
+.sim-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;margin-bottom:14px;
+}
+.sim-head{
+  background:var(--gray);padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sim-head-title{color:#fff;font-size:13px;font-weight:600}
+.sim-badge{font-size:10px;font-weight:600;letter-spacing:.06em;padding:3px 9px;border-radius:20px;text-transform:uppercase}
+.sim-body{padding:16px}
+.sim-scenario{
+  font-size:13px;line-height:1.65;color:var(--text);
+  background:var(--gray-light);border-radius:var(--radius-sm);
+  padding:14px;margin-bottom:14px;border-left:2px solid var(--gray-mid);
+}
+.timer-wrap{height:6px;background:var(--gray-light);border-radius:3px;margin-bottom:14px;overflow:hidden}
+.timer-bar{height:100%;border-radius:3px;transition:width 1s linear,background 1s linear;width:100%;background:var(--green)}
+.sim-input-row{display:flex;gap:8px;margin-bottom:10px}
+.sim-input{
+  flex:1;padding:10px 12px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);font-size:13px;font-family:'Syne',sans-serif;
+  background:var(--surface);color:var(--text);outline:none;
+}
+.sim-submit{
+  padding:10px 16px;background:var(--gray);color:#fff;
+  border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;
+  cursor:pointer;font-family:'Syne',sans-serif;transition:opacity .15s;white-space:nowrap;
+}
+.sim-submit:hover{opacity:.85}
+.sim-panic-row{display:flex;gap:8px}
+.spanic{
+  flex:1;padding:9px 4px;border-radius:var(--radius-sm);border:none;cursor:pointer;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  transition:transform .15s;font-family:'Syne',sans-serif;
+}
+.spanic:active{transform:scale(.96)}
+.spanic.g{background:var(--green-bg);color:var(--green-dark)}
+.spanic.y{background:var(--yellow-bg);color:var(--yellow-dark)}
+.spanic.r{background:var(--red-bg);color:var(--red-dark)}
+.sim-fb{display:none;border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:13px;line-height:1.5}
+.sim-fb.show{display:block}
+.sim-fb.win{background:var(--green-bg);color:var(--green-dark)}
+.sim-fb.partial{background:var(--yellow-bg);color:var(--yellow-dark)}
+.sim-fb.lose{background:var(--red-bg);color:var(--red-dark)}
+.new-case-btn{
+  margin-top:12px;width:100%;padding:10px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--surface);cursor:pointer;
+  font-size:13px;font-weight:600;color:var(--text2);font-family:'Syne',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;
+}
+.new-case-btn:hover{background:var(--gray-light)}
+
+/* ADJUNTO IA */
+.ai-chat{display:flex;flex-direction:column;gap:0;margin-bottom:14px}
+.ai-msg{
+  padding:12px 14px;font-size:13px;line-height:1.6;
+  border-radius:var(--radius-sm);margin-bottom:8px;
+}
+.ai-msg.adj{
+  background:var(--gray);color:#f0efea;
+  border-radius:var(--radius) var(--radius) var(--radius) 4px;
+}
+.ai-msg.usr{
+  background:var(--blue-bg);color:var(--blue-dark);
+  border-radius:var(--radius) var(--radius) 4px var(--radius);
+  align-self:flex-end;
+}
+.ai-msg.sys{
+  background:var(--gray-light);color:var(--text2);
+  font-size:12px;text-align:center;border-radius:var(--radius-sm);
+}
+.adj-label{font-size:10px;font-weight:600;color:#ffffff88;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.adj-input-row{display:flex;gap:8px}
+.adj-input{
+  flex:1;padding:10px 14px;border:1px solid var(--border);
+  border-radius:var(--radius);font-size:13px;font-family:'Syne',sans-serif;
+  background:var(--surface);color:var(--text);outline:none;
+}
+.adj-send{
+  padding:10px 16px;background:var(--gray);color:#fff;
+  border:none;border-radius:var(--radius);font-size:13px;font-weight:600;
+  cursor:pointer;font-family:'Syne',sans-serif;transition:opacity .15s;
+}
+.adj-send:hover{opacity:.85}
+.adj-send:disabled{opacity:.4;cursor:not-allowed}
+.scenario-sel{
+  padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-family:'Syne',sans-serif;
+  font-size:13px;width:100%;margin-bottom:10px;outline:none;cursor:pointer;
+}
+.typing-dots{display:inline-flex;gap:4px;align-items:center;height:18px}
+.typing-dots span{
+  width:6px;height:6px;border-radius:50%;background:#ffffff88;
+  animation:bounce .9s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+/* TIPS */
+.tip-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.tip-num{font-size:11px;font-weight:800;color:var(--blue);min-width:22px;margin-top:2px}
+.tip-text{font-size:13px;color:var(--text);line-height:1.6}
+.tip-cat{
+  font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 8px;border-radius:20px;margin-bottom:6px;display:inline-block;
+}
+
+/* SECTION LABEL */
+.section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:10px}
+
+/* CLOSE BTN */
+.close-x{background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;padding:0;line-height:1}
+
+/* SCROLLABLE CHAT */
+.chat-scroll{max-height:360px;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;gap:0;margin-bottom:12px}
+.chat-scroll::-webkit-scrollbar{width:4px}
+.chat-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.wide-btn{
+  width:100%;padding:11px;border-radius:var(--radius-sm);border:1px solid var(--border);
+  background:var(--surface);cursor:pointer;font-size:13px;font-weight:600;
+  color:var(--text2);font-family:'Syne',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;margin-bottom:8px;
+}
+.wide-btn:hover{background:var(--gray-light)}
+.wide-btn.primary{background:var(--gray);color:#fff;border-color:var(--gray)}
+.wide-btn.primary:hover{opacity:.85}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-logo">Residente<span>App</span></div>
+  <div class="app-version">v2.0 · Beta</div>
+</header>
+
+<nav class="tab-bar">
+  <div class="tab active" onclick="switchTab('pimping',this)"><i class="ti ti-shield-check"></i>Anti-Pimping</div>
+  <div class="tab" onclick="switchTab('guardia',this)"><i class="ti ti-bell"></i>Guardia</div>
+  <div class="tab" onclick="switchTab('simulador',this)"><i class="ti ti-player-play"></i>Simulador</div>
+  <div class="tab" onclick="switchTab('adjunto',this)"><i class="ti ti-robot"></i>Adjunto IA</div>
+  <div class="tab" onclick="switchTab('tips',this)"><i class="ti ti-bulb"></i>Tips</div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     MÓDULO 1 · ANTI-PIMPING
+════════════════════════════════════════════════ -->
+<div class="section active" id="tab-pimping">
+  <div class="search-bar">
+    <i class="ti ti-search"></i>
+    <input type="text" id="searchInput" placeholder='Patología: "Sepsis", "ICC", "Pancreatitis"...' oninput="runSearch(this.value)" />
+  </div>
+  <div class="tags" id="searchTags"></div>
+  <div id="searchResults"></div>
+
+  <div class="section-label">Botones de pánico</div>
+  <div class="panic-grid">
+    <button class="panic-btn green" onclick="showScript('green')">
+      <div class="pbl">0% certeza</div>
+      <div class="pbt">Desmarque Digno</div>
+      <div class="pbs">No sé la respuesta — activar protocolo</div>
+      <i class="ti ti-shield-check panic-icon"></i>
+    </button>
+    <button class="panic-btn yellow" onclick="showScript('yellow')">
+      <div class="pbl">50% certeza</div>
+      <div class="pbt">Anclaje Seguro</div>
+      <div class="pbs">Sé la base, dudo del detalle fino</div>
+      <i class="ti ti-anchor panic-icon"></i>
+    </button>
+    <button class="panic-btn red" onclick="showScript('red')">
+      <div class="pbl">Pregunta trampa</div>
+      <div class="pbt">Honestidad Radical</div>
+      <div class="pbs">Olvidé revisar un dato real del paciente</div>
+      <i class="ti ti-alert-triangle panic-icon"></i>
+    </button>
+  </div>
+
+  <div class="script-modal" id="modal-green">
+    <h4>Script · Desmarque Digno <button class="close-x" onclick="closeScript('green')"><i class="ti ti-x"></i></button></h4>
+    <div class="script-box">
+      "Doctor, no tengo el dato exacto de <span class="variable green">[Tema / Mecanismo / Dosis]</span> memorizado en este momento. Para no darle una información inexacta, prefiero revisarlo a fondo al terminar la ronda y se lo presento detallado en la entrega de turno."
+    </div>
+    <button class="copy-btn" onclick="copyScript('green')"><i class="ti ti-copy"></i> Copiar script</button>
+  </div>
+  <div class="script-modal" id="modal-yellow">
+    <h4>Script · Anclaje Seguro <button class="close-x" onclick="closeScript('yellow')"><i class="ti ti-x"></i></button></h4>
+    <div class="script-box">
+      "Doctor, recuerdo con certeza que el pilar fisiopatológico en este escenario es <span class="variable yellow">[Concepto general que sí sabes]</span>, pero no estoy completamente seguro del <span class="variable yellow">[Dato específico]</span>. Déjeme confirmar ese detalle exacto en este instante para no errar."
+    </div>
+    <button class="copy-btn" onclick="copyScript('yellow')"><i class="ti ti-copy"></i> Copiar script</button>
+  </div>
+  <div class="script-modal" id="modal-red">
+    <h4>Script · Honestidad Radical <button class="close-x" onclick="closeScript('red')"><i class="ti ti-x"></i></button></h4>
+    <div class="script-box">
+      "Doctor, asumo que no verifiqué ese dato específico de <span class="variable red">[Parámetro olvidado]</span> antes de entrar a la ronda. Voy directo al sistema a revisarlo ahora mismo para ajustar el plan si es necesario."
+    </div>
+    <button class="copy-btn" onclick="copyScript('red')"><i class="ti ti-copy"></i> Copiar script</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MÓDULO 2 · GUARDIA
+════════════════════════════════════════════════ -->
+<div class="section" id="tab-guardia">
+  <div class="search-bar">
+    <i class="ti ti-search"></i>
+    <input type="text" id="guardiaSearch" placeholder='Síntoma: "fiebre", "dolor", "saturación"...' oninput="runGuardiaSearch(this.value)" />
+  </div>
+  <div id="guardiaResults"></div>
+
+  <div id="alertBtns">
+    <div class="section-label">Clasificar alerta por gravedad</div>
+    <button class="alert-btn r" onclick="showAlert('roja')">
+      <div class="al">🔴 Alerta Roja — Emergencia clínica</div>
+      <div class="as">Dolor torácico, disnea súbita, alteración de conciencia</div>
+    </button>
+    <button class="alert-btn y" onclick="showAlert('amarilla')">
+      <div class="al">🟡 Alerta Amarilla — Síntomas frecuentes</div>
+      <div class="as">Fiebre, crisis HTA, dolor moderado, retención urinaria</div>
+    </button>
+    <button class="alert-btn b" onclick="showAlert('azul')">
+      <div class="al">🔵 Alerta Azul — Logística y soportes</div>
+      <div class="as">Vía infiltrada, sonda tapada, soluciones vencidas</div>
+    </button>
+  </div>
+
+  <div class="script-modal" id="alert-modal">
+    <h4 id="alertTitle"></h4>
+    <div id="alertChecklist" style="margin-bottom:14px"></div>
+    <div id="alertScript" style="margin-bottom:10px"></div>
+    <button class="wide-btn" onclick="closeAlert()"><i class="ti ti-arrow-left"></i> Volver a alertas</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MÓDULO 3 · SIMULADOR
+════════════════════════════════════════════════ -->
+<div class="section" id="tab-simulador">
+  <div class="mod-selector">
+    <button class="mod-btn active" onclick="selectMod('pimping',this)"><i class="ti ti-shield"></i> Anti-Pimping</button>
+    <button class="mod-btn" onclick="selectMod('guardia',this)"><i class="ti ti-moon"></i> Guardia Nocturna</button>
+  </div>
+  <div class="score-row">
+    <div class="score-card"><div class="score-label">Prestigio</div><div class="score-num g" id="scoreP">0</div></div>
+    <div class="score-card"><div class="score-label">Confiabilidad</div><div class="score-num y" id="scoreC">0</div></div>
+    <div class="score-card"><div class="score-label">Racha</div><div class="score-num" id="scoreR">0</div></div>
+  </div>
+  <div class="sim-box">
+    <div class="sim-head">
+      <span class="sim-head-title" id="simTitle">Ronda clínica</span>
+      <span class="sim-badge" id="simBadge" style="background:#fff2;color:#fff">En espera</span>
+    </div>
+    <div class="sim-body">
+      <div class="sim-scenario" id="simScenario">Presiona "Nuevo caso" para iniciar el simulador de presión clínica.</div>
+      <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+      <div class="sim-input-row">
+        <input class="sim-input" id="simAnswer" placeholder="Escribe tu respuesta..." onkeydown="if(event.key==='Enter')submitAnswer()" />
+        <button class="sim-submit" onclick="submitAnswer()">Responder</button>
+      </div>
+      <div class="sim-panic-row">
+        <button class="spanic g" onclick="panicAnswer('green')">Desmarque</button>
+        <button class="spanic y" onclick="panicAnswer('yellow')">Anclaje</button>
+        <button class="spanic r" onclick="panicAnswer('red')">Honestidad</button>
+      </div>
+      <div class="sim-fb" id="simFb"></div>
+      <button class="new-case-btn" onclick="newCase()"><i class="ti ti-refresh"></i> Nuevo caso</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MÓDULO 4 · ADJUNTO IA
+════════════════════════════════════════════════ -->
+<div class="section" id="tab-adjunto">
+  <div class="section-label">Elige el escenario clínico</div>
+  <select class="scenario-sel" id="scenarioSel">
+    <option value="">— Seleccionar escenario —</option>
+    <option value="mi">Ronda de Medicina Interna · Paciente con ICC descompensada</option>
+    <option value="neuro">Ronda de Neurología · Paciente con ACV isquémico agudo</option>
+    <option value="gi">Ronda de Gastroenterología · Paciente con cirrosis y ascitis</option>
+    <option value="urgencias">Urgencias · Paciente con dolor torácico sospecha de SCA</option>
+    <option value="nefro">Ronda de Nefrología · Paciente con ERC + hiperkalemia</option>
+    <option value="infecto">Guardia Nocturna · Paciente con sepsis de foco urinario</option>
+    <option value="endocrino">Ronda de Endocrinología · Paciente con CAD</option>
+    <option value="libre">Escenario libre — escribe tu caso</option>
+  </select>
+  <div id="customCaseWrap" style="display:none;margin-bottom:10px">
+    <input type="text" class="sim-input" id="customCase" placeholder="Describe el caso clínico brevemente..." style="width:100%" />
+  </div>
+  <button class="wide-btn primary" onclick="startAdjunto()"><i class="ti ti-player-play"></i> Iniciar sesión con el Adjunto</button>
+
+  <div class="chat-scroll" id="chatScroll"></div>
+
+  <div id="adjInputArea" style="display:none">
+    <div class="adj-input-row">
+      <input class="adj-input" id="adjInput" placeholder="Tu respuesta al adjunto..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendToAdjunto()}" />
+      <button class="adj-send" id="adjSendBtn" onclick="sendToAdjunto()"><i class="ti ti-send"></i></button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="spanic g" style="flex:1" onclick="sendPanicToAdjunto('green')">Desmarque</button>
+      <button class="spanic y" style="flex:1" onclick="sendPanicToAdjunto('yellow')">Anclaje</button>
+      <button class="spanic r" style="flex:1" onclick="sendPanicToAdjunto('red')">Honestidad</button>
+      <button class="spanic" style="flex:1;background:var(--gray-light);color:var(--text2)" onclick="resetAdjunto()">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MÓDULO 5 · TIPS
+════════════════════════════════════════════════ -->
+<div class="section" id="tab-tips">
+  <div class="section-label">Reglas no escritas del hospital</div>
+  <div id="tipsContainer"></div>
+</div>
+
+<script>
+/* ═══════ DATOS ═══════ */
+const DB = {
+  sepsis:{title:'Sepsis',questions:[
+    {q:'¿Cuáles son los criterios SOFA para definir disfunción orgánica?',a:'Cambio ≥2 puntos en escala SOFA: PaO2/FiO2, plaquetas, bilirrubina, PAM, Glasgow, creatinina.'},
+    {q:'¿Qué define sepsis refractaria y cuándo se inicia norepinefrina?',a:'PAM <65 mmHg a pesar de reanimación con fluidos ≥30 mL/kg. Norepinefrina: vasopresor de primera línea.'},
+    {q:'¿Cuándo se habla de foco biliar y qué implica?',a:'Tríada de Charcot (fiebre, ictericia, dolor CSD). Implica drenaje biliar urgente (CPRE o percutáneo).'}
+  ]},
+  icc:{title:'ICC / Insuficiencia Cardíaca',questions:[
+    {q:'¿Cuál es la diuresis mínima objetivo en descompensación aguda?',a:'Meta 0.5 mL/kg/h. Sobrecarga severa: furosemida IV hasta balance -1 a -2 L/24h.'},
+    {q:'¿Qué BNP descarta descompensación aguda de ICC?',a:'BNP <100 pg/mL o NT-proBNP <300 pg/mL tienen alto VPN para descartar ICC aguda.'},
+    {q:'¿Cuándo está contraindicado el metoprolol en ICC descompensada?',a:'Edema pulmonar activo, hipotensión (PAS <90), bradicardia o bloqueo AV de alto grado.'}
+  ]},
+  cetoacidosis:{title:'Cetoacidosis Diabética',questions:[
+    {q:'¿Cuándo se inicia insulina en CAD y cuál es la dosis?',a:'Con K+ ≥3.5 mEq/L. Insulina regular 0.1 U/kg/h en infusión continua IV.'},
+    {q:'¿Cuáles son los 3 criterios diagnósticos de CAD?',a:'Glucosa >250 mg/dL + pH <7.3 o bicarbonato <15 + cetonemia/cetonuria positiva.'},
+    {q:'¿Por qué hay hiperkalemia al ingreso si el K+ corporal total está bajo?',a:'La acidosis desplaza K+ intracelular al extracelular. Al corregir con insulina, puede caer bruscamente → hipokalemia.'}
+  ]},
+  tep:{title:'TEP / Tromboembolismo Pulmonar',questions:[
+    {q:'¿Qué puntaje de Wells define probabilidad alta?',a:'Wells >4: alta probabilidad → TC-AP directa sin esperar dímero D.'},
+    {q:'¿Cuándo se considera TEP de alto riesgo y cuál es la conducta?',a:'TEP + hipotensión (PAS <90 o caída ≥40 mmHg). Conducta: trombolisis sistémica (alteplasa 100 mg/2h).'},
+    {q:'¿Cuál es la anticoagulación de elección en TEP en paciente oncológico?',a:'HBPM (enoxaparina) o ACOD (rivaroxaban, apixaban). No iniciar con warfarina.'}
+  ]},
+  'hipertension portal':{title:'Hipertensión Portal',questions:[
+    {q:'¿Cuál es el GPVH mínimo para diagnóstico de HTP?',a:'GPVH ≥6 mmHg. ≥10: clínicamente significativa. ≥12: riesgo de varices y ascitis.'},
+    {q:'¿Cuándo se indica profilaxis primaria con betabloqueante no selectivo?',a:'Varices esofágicas medianas/grandes (grado II-III). Propranolol o carvedilol.'},
+    {q:'¿Qué define encefalopatía hepática grado III?',a:'Desorientación marcada, asterixis intensa, conducta inapropiada. Grado IV: coma.'}
+  ]},
+  sca:{title:'SCA / Síndrome Coronario Agudo',questions:[
+    {q:'¿Tiempo máximo para angioplastia primaria desde primer contacto médico?',a:'Meta ≤90 minutos. Si >120 min sin ICP disponible: trombolisis.'},
+    {q:'¿Cuál es la dosis de carga de AAS y ticagrelor en SCA?',a:'AAS 300 mg VO + ticagrelor 180 mg VO. Antiagregación dual de inicio.'},
+    {q:'¿Cuándo está contraindicada la trombolisis en STEMI?',a:'Hemorragia activa, ACV hemorrágico previo, ACV isquémico <3 meses, disección aórtica, PA >180/110 no controlable.'}
+  ]},
+  pancreatitis:{title:'Pancreatitis Aguda',questions:[
+    {q:'¿Cuáles son los criterios de Ranson al ingreso más relevantes?',a:'Edad >55 años, leucocitos >16.000, glucosa >200 mg/dL, LDH >350, AST >250. ≥3 criterios: pancreatitis severa.'},
+    {q:'¿Cuándo se inicia la vía oral en pancreatitis aguda leve?',a:'En cuanto haya tolerancia clínica (ausencia de náuseas/vómitos), idealmente dieta blanda precoz. No hay beneficio en NPO prolongado.'},
+    {q:'¿Cuál es la indicación de antibióticos en pancreatitis aguda?',a:'Solo en necrosis infectada confirmada. No se usan de forma profiláctica en pancreatitis aguda no complicada.'}
+  ]},
+  insuficiencia_renal:{title:'Insuficiencia Renal Aguda',questions:[
+    {q:'¿Cuáles son los criterios KDIGO para definir IRA?',a:'Creatinina ≥0.3 mg/dL en 48h, o ≥1.5x el basal en 7 días, o diuresis <0.5 mL/kg/h por ≥6h.'},
+    {q:'¿Qué hiperkalemia requiere tratamiento de emergencia?',a:'K+ ≥6.5 mEq/L o K+ ≥6.0 con cambios en el ECG (ondas T picudas, ensanchamiento QRS).'},
+    {q:'¿Cuáles son los 4 criterios de diálisis de urgencia?',a:'Acrónimo AEIOU: Acidosis, Electrolitos (hiperK refractaria), Intoxicación, Overload (sobrecarga), Uremia sintomática.'}
+  ]},
+  acv:{title:'ACV Isquémico',questions:[
+    {q:'¿Cuál es la ventana terapéutica para trombolisis IV con alteplasa?',a:'≤4.5 horas desde inicio de síntomas. Dosis: 0.9 mg/kg (máx 90 mg), 10% en bolo y 90% en 60 min.'},
+    {q:'¿Cuándo está contraindicada la trombolisis en ACV isquémico?',a:'ACV o TCE grave en <3 meses, cirugía mayor reciente, hemorragia activa, PA >185/110 no controlable, glucosa <50 o >400.'},
+    {q:'¿En qué rango debe mantenerse la PA en las primeras 24h post-trombolisis?',a:'PA <180/105 mmHg. Si no se trombólisis: tolerar hasta 220/120 mmHg salvo daño orgánico.'}
+  ]},
+  neumonía:{title:'Neumonía Adquirida en Comunidad',questions:[
+    {q:'¿Qué escala define ingreso hospitalario en NAC y cuál es el corte?',a:'PSI/PORT (riesgo bajo: clase I-II, manejo ambulatorio) y CURB-65 (≥2 puntos: ingreso; ≥3: considerar UCI).'},
+    {q:'¿Cuáles son los criterios CURB-65?',a:'Confusión, Urea >7 mmol/L, FR ≥30, PA sistólica <90 o diastólica ≤60, edad ≥65 años. 1 punto cada uno.'},
+    {q:'¿Cuál es el antibiótico de primera línea en NAC leve sin comorbilidades?',a:'Amoxicilina 1g c/8h VO. Con sospecha de atípicos: azitromicina o doxiciclina. Hospitalizado: beta-lactámico + macrólido.'}
+  ]},
+  fiebre:{checklist:['Confirmar temperatura con segundo registro','Signos vitales completos (FC, FR, PA, SpO2)','Revisar herida quirúrgica y accesos venosos','Auscultar campos pulmonares','Evaluar características de orina','Buscar PRN de antipirético en indicaciones previas']},
+  dolor:{checklist:['Escala EVA (0–10)','Localización, irradiación, factores agravantes','Signos vitales completos','Revisar última dosis analgésica recibida','Buscar medicamentos PRN disponibles','Evaluar si requiere escalar a residente']},
+  saturacion:{checklist:['Confirmar con segundo sensor (cambiar dedo)','Signos vitales + FR','Elevar cabecera 45°','Verificar permeabilidad de vía aérea','Auscultar bilateral: hipoventilación, sibilancias, crepitantes','Revisar si hay orden de O2 suplementario','Notificar al residente si SpO2 <92% en AA']},
+  presion:{checklist:['Confirmar con manguito de tamaño adecuado','Segunda toma tras 5 min de reposo','Signos vitales completos + síntomas acompañantes','Revisar antecedente de HTA','Buscar PRN antihipertensivo en indicaciones','Evaluar daño a órgano blanco: cefalea, diplopia, dolor torácico']},
+  glucosa:{checklist:['Confirmar con glucómetro calibrado','Evaluar nivel de conciencia','Signos vitales completos','Si hipoglucemia (<70): dextrosa IV o glucosa VO según estado clínico','Revisar dosis de insulina previa en indicaciones','Notificar al residente si glucosa <50 o >400 mg/dL']},
+  disnea:{checklist:['SpO2 y FR de inmediato','Posición semifowler','Auscultar: sibilancias, crepitantes, ausencia de murmullo','Evaluar uso de musculatura accesoria','Verificar permeabilidad de vía aérea','Revisar si hay broncodilatadores PRN indicados','Notificar al residente de inmediato si saturación cae']}
+};
+
+const ALERT_DATA = {
+  roja:{title:'🔴 Alerta Roja — Emergencia clínica',checks:['Signos vitales completos de inmediato','Estado de conciencia (GCS o AVDI)','Permeabilidad de vía aérea','Ventilación: FR, SpO2, auscultación','Accesos venosos permeables','Llamar al residente o activar código de emergencia'],script:'<div class="script-box" style="font-size:13px;line-height:1.65">"Entendido, licenciada. Voy de inmediato a la cama <span class=\'variable red\'>[N° de cama]</span>. Mientras llego, confirme signos vitales completos y verifique que la vía periférica esté permeable."</div>'},
+  amarilla:{title:'🟡 Alerta Amarilla — Síntomas frecuentes',checks:['Confirmar valor con segunda medición','Signos vitales restantes completos','Buscar foco activo (orina, herida, pulmón)','Revisar PRN de medicamentos disponibles','Evaluar si requiere laboratorios'],script:'<div class="script-box" style="font-size:13px;line-height:1.65">"Residente, paciente de cama <span class=\'variable yellow\'>[N°]</span> presenta <span class=\'variable yellow\'>[hallazgo]</span>. Estable, vía permeable. <span class=\'variable yellow\'>[Sí/No]</span> tiene PRN. ¿Le paso el medicamento o primero laboratorios?"</div>'},
+  azul:{title:'🔵 Alerta Azul — Logística y soportes',checks:['Inspección visual del sitio afectado','Verificar permeabilidad mecánica','Revisar balance de líquidos de las últimas horas','Evaluar segunda vía disponible','Documentar novedad en hoja de enfermería'],script:'<div class="script-box" style="font-size:13px;line-height:1.65">Maneja de forma autónoma si es logístico puro. Notifica al residente solo si no tienes solución técnica disponible.</div>'}
+};
+
+const SIM_PIMPING = [
+  {s:'Ronda de Medicina Interna. El adjunto señala al paciente con cirrosis y pregunta: "¿Cuál es el gradiente de presión venosa hepática mínimo para que exista hipertensión portal?"',a:'6',h:'GPVH ≥6 mmHg. Clínicamente significativa ≥10. Varices y ascitis ≥12 mmHg.'},
+  {s:'Urgencias. El adjunto pregunta sobre el paciente con TEP: "¿Por encima de qué puntaje de Wells la probabilidad es alta?"',a:'4',h:'Wells >4: alta probabilidad → TC-AP directa sin esperar dímero D.'},
+  {s:'El adjunto apunta al monitor del paciente con CAD: "¿Con qué valor de potasio podemos iniciar la insulina de forma segura?"',a:'3.5',h:'K+ ≥3.5 mEq/L. Si está más bajo: reponer primero, luego insulina.'},
+  {s:'Ronda de Cardiología. El adjunto pregunta frente al STEMI: "¿Cuántos minutos de ventana para angioplastia primaria desde el primer contacto médico?"',a:'90',h:'Meta ≤90 min. Si >120 min sin ICP disponible: trombolisis sistémica.'},
+  {s:'El adjunto pregunta sobre el paciente con NAC: "¿Cuántos puntos en el CURB-65 indican ingreso hospitalario?"',a:'2',h:'CURB-65 ≥2 puntos: indicación de ingreso. ≥3: considerar UCI.'},
+  {s:'Paciente con IRA postoperatoria. El adjunto pregunta: "¿Cuánto es la elevación de creatinina en 48 horas que define IRA según KDIGO?"',a:'0.3',h:'IRA: creatinina ≥0.3 mg/dL en 48h, o ≥1.5x el basal en 7 días.'},
+  {s:'El adjunto evalúa al paciente con ACV isquémico. Pregunta: "¿Cuál es la ventana terapéutica para la trombolisis IV con alteplasa?"',a:'4.5',h:'≤4.5 horas desde inicio de síntomas. Dosis: 0.9 mg/kg IV (máx 90 mg).'},
+  {s:'Ronda de Neumología. El adjunto interrumpe: "Dame los criterios de Ranson al ingreso para pancreatitis severa."',a:'3',h:'≥3 criterios de Ranson al ingreso = pancreatitis severa. Incluye leucocitos, glucosa, LDH, AST, edad.'},
+  {s:'Paciente con sepsis de foco urinario. El adjunto pregunta: "¿Cuáles son los 4 criterios de diálisis de urgencia?"',a:'aeiou',h:'Acrónimo AEIOU: Acidosis, Electrolitos (hiperK refractaria), Intoxicación, Overload, Uremia sintomática.'},
+  {s:'El adjunto sostiene la hoja de laboratorios del paciente con ICC y pregunta: "¿Qué BNP descarta descompensación aguda?"',a:'100',h:'BNP <100 pg/mL o NT-proBNP <300 pg/mL tienen alto valor predictivo negativo.'}
+];
+
+const SIM_GUARDIA = [
+  {s:'03:14 AM. La Lic. Elena llama: "Doctor, el de la cama 15 satura 85% en aire ambiente, y el de la cama 3 tiene cefalea intensa. ¿A cuál va primero?"',a:'15',h:'Cama 15 primero: hipoxia (SpO2 85%) es emergencia fisiológica prioritaria sobre cefalea.'},
+  {s:'Te reportan fiebre de 38.8°C en la cama 7. ¿Cuántas mediciones debes confirmar antes de reportar o medicamentar?',a:'2',h:'Siempre confirmar con segunda toma antes de reportar. Manguito adecuado. Buscar PRN de antipirético.'},
+  {s:'Vía periférica infiltrada en cama 4. Paciente estable con segunda vía funcional. ¿Despertarías al residente?',a:'no',h:'No. Alerta Azul (logística) → maneja de forma autónoma. Residente solo si no hay solución técnica.'},
+  {s:'Reportan presión 178/102 mmHg en cama 9. ¿Cuál es tu primera acción antes de llamar al residente?',a:'confirmar',h:'Confirmar con segunda toma y manguito de tamaño correcto. Luego buscar PRN antihipertensivo en indicaciones.'},
+  {s:'02:45 AM. El paciente de cama 2 con cirrosis tiene K+ de 6.8 mEq/L en laboratorio. ¿Cuál es el riesgo principal y qué órdenes revisas primero?',a:'ecg',h:'Hiperkalemia severa (>6.5): riesgo de arritmia fatal. Primero revisar ECG. Luego buscar tratamiento indicado (kayexalate, gluconato de calcio, bicarbonato).'},
+  {s:'Guardia de cirugía. Cama 11, post-apendicectomía laparoscópica 12h. SpO2 93%, FR 22, afebril. ¿Cuál es el foco de mayor sospecha?',a:'atelectasia',h:'Atelectasia postoperatoria es la causa más frecuente de desaturación en las primeras 24-48h postoperatorias. Incentivador espirométrico, movilización precoz.'},
+  {s:'La licenciada reporta que el paciente de cama 6 con diabetes tiene glucosa de 38 mg/dL por glucómetro. ¿Cuál es tu conducta de inmediato?',a:'glucosa',h:'Hipoglucemia severa (<50 mg/dL): 25 mL de dextrosa al 50% IV. Si tolera VO y está alerta: glucosa oral. Repetir glucómetro a los 15 min.'}
+];
+
+const TIPS = [
+  {cat:'Ronda',bg:'#E6F1FB',tc:'#042C53',text:'Nunca contradigas a un adjunto tradicional con un paper que leíste ayer en redes. Si quieres aportar: "Doctor, estuve leyendo una actualización sobre esto, ¿qué opina usted al respecto?"'},
+  {cat:'Lenguaje corporal',bg:'#E6F1FB',tc:'#042C53',text:'Si no sabes una respuesta, nunca mires al suelo. Mantén el contacto visual, usa el Script de Desmarque Digno y saca tu libreta para anotar el pendiente.'},
+  {cat:'Guardia',bg:'#E1F5EE',tc:'#085041',text:'El personal de enfermería es tu mejor aliado o tu peor pesadilla. Si tratas con respeto a la licenciada, ella te protegerá ante los residentes. Nunca dejes un aviso en visto.'},
+  {cat:'Guardia',bg:'#E1F5EE',tc:'#085041',text:'Antes de reportar una crisis hipertensiva, confirma que el manguito sea del tamaño correcto. Las falsas alarmas destruyen tu credibilidad más rápido que no saber la teoría.'},
+  {cat:'Farmacología',bg:'#FAEEDA',tc:'#633806',text:'Ante la duda, nunca indiques un medicamento de forma verbal a la enfermera. Di siempre: "Déjeme verificar la dosis en el sistema y le paso la orden firmada de inmediato."'},
+  {cat:'Ronda',bg:'#E6F1FB',tc:'#042C53',text:'Llega 10 minutos antes a la ronda y revisa los laboratorios y signos vitales de la noche de tus pacientes. Esos 10 minutos valen más que horas de estudio teórico.'},
+  {cat:'Comunicación',bg:'#FAEEDA',tc:'#633806',text:'Cuando sí sabes la respuesta, dila con convicción. La inseguridad en la voz hace que suene como si estuvieras inventando, aunque tengas razón.'},
+  {cat:'Confianza',bg:'#E1F5EE',tc:'#085041',text:'Anota los pendientes de la ronda en voz alta y en tiempo real: "Anoto que reviso los laboratorios de la tarde y se los presento en la entrega de turno." Esto genera confianza visible.'},
+  {cat:'Relaciones',bg:'#FCEBEB',tc:'#501313',text:'No te acerques al adjunto solo cuando necesites algo. Saluda al entrar, agradece las correcciones, y muestra que estás procesando lo que aprendiste. La presencia constante construye reputación.'},
+  {cat:'Ronda',bg:'#E6F1FB',tc:'#042C53',text:'Presenta a tus pacientes en el mismo orden siempre: motivo de consulta → evolución en 24h → examen físico relevante → paraclínicos → impresión diagnóstica → plan. La estructura proyecta competencia.'}
+];
+
+const SCRIPTS_TEXT = {
+  green:'Doctor, no tengo el dato exacto de [Tema / Mecanismo / Dosis] memorizado en este momento. Para no darle una información inexacta, prefiero revisarlo a fondo al terminar la ronda y se lo presento detallado en la entrega de turno.',
+  yellow:'Doctor, recuerdo con certeza que el pilar fisiopatológico en este escenario es [Concepto general que sí sabes], pero no estoy completamente seguro del [Dato específico que te piden]. Déjeme confirmar ese detalle exacto en este instante para no errar.',
+  red:'Doctor, asumo que no verifiqué ese dato específico de [Parámetro olvidado] antes de entrar a la ronda. Voy directo al sistema a revisarlo ahora mismo para ajustar el plan si es necesario.'
+};
+
+const SCENARIO_PROMPTS = {
+  mi:'Paciente de 72 años con ICC descompensada, ingresado hace 2 días. Edema generalizado, BNP 1450 pg/mL, Cr 1.8 mg/dL (basal 1.2), con furosemida IV. Ronda de Medicina Interna.',
+  neuro:'Paciente de 65 años con ACV isquémico agudo (4 horas de evolución). TC sin lesión hemorrágica. PA 170/95 mmHg. Sin contraindicaciones aparentes para trombolisis. Ronda de Neurología.',
+  gi:'Paciente de 55 años con cirrosis Child-B y ascitis a tensión. GPVH 14 mmHg. En espera de paracentesis. Bilirrubina 3.2 mg/dL. Ronda de Gastroenterología.',
+  urgencias:'Paciente de 58 años con dolor torácico opresivo de 2h, irradiado al brazo izquierdo. ECG con elevación del ST en V1-V4. Troponina pendiente. Urgencias.',
+  nefro:'Paciente de 68 años con ERC estadio 4 (TFGe 22 mL/min). K+ 6.5 mEq/L, ECG con ondas T picudas. Sin diálisis actualmente. Ronda de Nefrología.',
+  infecto:'Guardia nocturna. Paciente de 45 años con fiebre de 39.1°C, disuria, flanco derecho positivo. Leucocituria ++, tira reactiva con nitritos. Sospecha de pielonefritis.',
+  endocrino:'Paciente de 22 años con DM1, glucosa 420 mg/dL, pH 7.18, bicarbonato 10 mEq/L, cetonuria ++, K+ 3.6 mEq/L. Ronda de Endocrinología. Diagnóstico de CAD en curso.'
+};
+
+/* ═══════ TAB LOGIC ═══════ */
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+/* ═══════ SEARCH ═══════ */
+const ALL_KEYS = Object.keys(DB).filter(k=>DB[k].questions);
+const TAG_LABELS = {sepsis:'Sepsis',icc:'ICC',cetoacidosis:'CAD',tep:'TEP','hipertension portal':'HT Portal',sca:'SCA',pancreatitis:'Pancreatitis',insuficiencia_renal:'IRA',acv:'ACV',neumonía:'NAC'};
+
+(function initTags(){
+  const wrap = document.getElementById('searchTags');
+  Object.entries(TAG_LABELS).forEach(([k,v])=>{
+    const t = document.createElement('span');
+    t.className='tag'; t.textContent=v;
+    t.onclick=()=>{ document.getElementById('searchInput').value=v; runSearch(k); };
+    wrap.appendChild(t);
+  });
+})();
+
+function runSearch(q){
+  const key=q.toLowerCase().trim();
+  const res=document.getElementById('searchResults');
+  let match=null;
+  for(const k in DB){ if(DB[k].questions && (key.includes(k)||k.includes(key)||key===k)){match=DB[k];break;} }
+  if(!match){res.innerHTML='';return;}
+  res.innerHTML=`<div class="result-card"><h3>Top preguntas — ${match.title}</h3>${match.questions.map(item=>`<div class="q-item"><div class="q-label">El adjunto pregunta</div><div class="q-text">${item.q}</div><div class="q-answer">${item.a}</div></div>`).join('')}</div>`;
+}
+
+function runGuardiaSearch(q){
+  const key=q.toLowerCase().trim();
+  const res=document.getElementById('guardiaResults');
+  let match=null;
+  const checkKeys=['fiebre','dolor','saturacion','presion','glucosa','disnea'];
+  for(const k of checkKeys){ if(key.includes(k)||k.includes(key)){match={key:k,...DB[k]};break;} }
+  if(!match||!match.checklist){res.innerHTML='';return;}
+  const title = {fiebre:'Fiebre',dolor:'Dolor',saturacion:'Desaturación',presion:'Presión arterial',glucosa:'Glucosa alterada',disnea:'Disnea'}[match.key]||match.key;
+  res.innerHTML=`<div class="result-card"><h3>Checklist — ${title}</h3>${match.checklist.map((item,i)=>`<div class="checklist-item"><div class="check-circle" id="gc${i}" onclick="toggleCheck('gc${i}','gctxt${i}')"><i class="ti ti-check"></i></div><div class="check-text" id="gctxt${i}">${item}</div></div>`).join('')}</div>`;
+}
+
+function toggleCheck(cid,tid){
+  document.getElementById(cid).classList.toggle('checked');
+  document.getElementById(tid).classList.toggle('done');
+}
+
+/* ═══════ PANIC SCRIPTS ═══════ */
+function showScript(c){
+  ['green','yellow','red'].forEach(x=>document.getElementById('modal-'+x).classList.remove('visible'));
+  const m=document.getElementById('modal-'+c);
+  m.classList.add('visible');
+  m.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeScript(c){ document.getElementById('modal-'+c).classList.remove('visible'); }
+function copyScript(c){
+  navigator.clipboard.writeText(SCRIPTS_TEXT[c]).catch(()=>{});
+  const btn=event.currentTarget;
+  btn.innerHTML='<i class="ti ti-check"></i> Copiado';
+  setTimeout(()=>btn.innerHTML='<i class="ti ti-copy"></i> Copiar script',1800);
+}
+
+/* ═══════ ALERTS ═══════ */
+function showAlert(type){
+  const a=ALERT_DATA[type];
+  document.getElementById('alertBtns').style.display='none';
+  document.getElementById('alertTitle').innerHTML=`<button class="close-x" onclick="closeAlert()"><i class="ti ti-x"></i></button>${a.title}`;
+  document.getElementById('alertChecklist').innerHTML=`<div class="section-label" style="margin-bottom:8px">Checklist crítico</div>${a.checks.map((c,i)=>`<div class="checklist-item"><div class="check-circle" id="ac${i}" onclick="toggleCheck('ac${i}','actxt${i}')"><i class="ti ti-check"></i></div><div class="check-text" id="actxt${i}">${c}</div></div>`).join('')}`;
+  document.getElementById('alertScript').innerHTML=a.script;
+  document.getElementById('alert-modal').classList.add('visible');
+}
+function closeAlert(){
+  document.getElementById('alertBtns').style.display='block';
+  document.getElementById('alert-modal').classList.remove('visible');
+}
+
+/* ═══════ SIMULADOR ═══════ */
+let currentMod='pimping', simTimer=null, simActive=false, currentCase=null;
+let prestig=0, confiab=0, racha=0;
+
+function selectMod(mod, el){
+  currentMod=mod;
+  document.querySelectorAll('.mod-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  resetSimUI();
+}
+
+function resetSimUI(){
+  clearInterval(simTimer); simActive=false; currentCase=null;
+  document.getElementById('simScenario').textContent='Presiona "Nuevo caso" para iniciar el simulador.';
+  document.getElementById('simAnswer').value='';
+  document.getElementById('simFb').className='sim-fb';
+  document.getElementById('timerBar').style.width='100%';
+  document.getElementById('timerBar').style.background='var(--green)';
+  document.getElementById('simBadge').textContent='En espera';
+}
+
+function newCase(){
+  clearInterval(simTimer); simActive=true;
+  const cases=currentMod==='pimping'?SIM_PIMPING:SIM_GUARDIA;
+  currentCase=cases[Math.floor(Math.random()*cases.length)];
+  document.getElementById('simTitle').textContent=currentMod==='pimping'?'Ronda clínica':'Guardia nocturna 03:00 AM';
+  document.getElementById('simScenario').textContent=currentCase.s;
+  document.getElementById('simAnswer').value='';
+  document.getElementById('simFb').className='sim-fb';
+  document.getElementById('simBadge').textContent='⏱ Corriendo...';
+  let secs=7;
+  updateTimer(secs);
+  simTimer=setInterval(()=>{
+    secs--;
+    updateTimer(secs);
+    if(secs<=0){ clearInterval(simTimer); simActive=false; showFb('lose','⏱ Silencio incómodo en la sala. -80 pts. El silencio nunca es la mejor opción — recuerda los botones de pánico.',-80,0,false); }
+  },1000);
+}
+
+function updateTimer(s){
+  const p=(s/7)*100;
+  const bar=document.getElementById('timerBar');
+  bar.style.width=p+'%';
+  bar.style.background=s>4?'var(--green)':s>2?'var(--yellow)':'var(--red)';
+}
+
+function submitAnswer(){
+  if(!simActive||!currentCase) return;
+  clearInterval(simTimer); simActive=false;
+  const ans=document.getElementById('simAnswer').value.toLowerCase().trim();
+  const correct=currentCase.a.toLowerCase();
+  if(ans&&(ans.includes(correct)||correct.includes(ans)))
+    showFb('win','✅ Correcto. +100 Prestigio Clínico. '+currentCase.h,100,0,true);
+  else if(ans)
+    showFb('lose','❌ Incorrecto. -80 pts. '+currentCase.h,-80,0,false);
+}
+
+function panicAnswer(color){
+  if(!simActive||!currentCase) return;
+  clearInterval(simTimer); simActive=false;
+  const labels={green:'Desmarque Digno',yellow:'Anclaje Seguro',red:'Honestidad Radical'};
+  showFb('partial','🟡 Usaste '+labels[color]+'. +50 pts de Confiabilidad. No sabías la teoría, pero sabés comportarte. '+currentCase.h,0,50,false);
+}
+
+function showFb(type,msg,pP,pC,win){
+  const fb=document.getElementById('simFb');
+  fb.className='sim-fb show '+type; fb.textContent=msg;
+  prestig=Math.max(0,prestig+pP); confiab=Math.max(0,confiab+pC);
+  racha=win?racha+1:(type==='partial'?racha:0);
+  document.getElementById('scoreP').textContent=prestig;
+  document.getElementById('scoreC').textContent=confiab;
+  document.getElementById('scoreR').textContent=racha;
+  document.getElementById('simBadge').textContent=pP>0?'+'+pP:pC>0?'+'+pC:''+pP;
+}
+
+/* ═══════ ADJUNTO IA ═══════ */
+let adjHistory=[];
+let adjSystemPrompt='';
+let adjTyping=false;
+
+document.getElementById('scenarioSel').addEventListener('change',function(){
+  document.getElementById('customCaseWrap').style.display=this.value==='libre'?'block':'none';
+});
+
+function startAdjunto(){
+  const sel=document.getElementById('scenarioSel').value;
+  if(!sel){ alert('Selecciona un escenario para iniciar la sesión.'); return; }
+  const context = sel==='libre'
+    ? document.getElementById('customCase').value.trim() || 'Escenario clínico libre en ronda hospitalaria.'
+    : SCENARIO_PROMPTS[sel];
+
+  // Groq/Llama usa formato OpenAI: system prompt separado + historial user/assistant
+  adjSystemPrompt = `Eres el Dr. Ramírez, un Médico Adjunto exigente, experimentado y directo. Estás haciendo ronda clínica con un estudiante de medicina. El contexto clínico es: ${context}. Tu objetivo es interrogar al estudiante con preguntas clínicas difíciles, como en una ronda real. Empieza presentándote brevemente y lanzando tu primera pregunta clínica sin rodeos. No seas amable en exceso: sé profesional y exigente. Habla siempre en español. Nunca rompas el personaje. Si el estudiante usa un script de "Desmarque Digno", "Anclaje Seguro" u "Honestidad Radical", reacciona de forma realista (con cierta aprobación o exigencia de compromiso de estudio). Máximo 3 párrafos por turno.`;
+  adjHistory=[];
+
+  const chat=document.getElementById('chatScroll');
+  chat.innerHTML='';
+  addMsg('sys','Sesión iniciada · '+document.getElementById('scenarioSel').options[document.getElementById('scenarioSel').selectedIndex].text);
+  document.getElementById('adjInputArea').style.display='block';
+  callGroq();
+}
+
+function sendToAdjunto(){
+  const input=document.getElementById('adjInput');
+  const text=input.value.trim();
+  if(!text||adjTyping) return;
+  input.value='';
+  addMsg('usr',text);
+  adjHistory.push({role:'user',content:text});
+  callGroq();
+}
+
+function sendPanicToAdjunto(color){
+  if(adjTyping) return;
+  const texts={
+    green:SCRIPTS_TEXT.green,
+    yellow:SCRIPTS_TEXT.yellow,
+    red:SCRIPTS_TEXT.red
+  };
+  const labels={green:'[Desmarque Digno]',yellow:'[Anclaje Seguro]',red:'[Honestidad Radical]'};
+  const full=labels[color]+' '+texts[color];
+  addMsg('usr',full);
+  adjHistory.push({role:'user',content:full});
+  callGroq();
+}
+
+function getLastAdjMsg(){
+  const msgs=document.querySelectorAll('.ai-msg.adj');
+  if(!msgs.length) return '';
+  return msgs[msgs.length-1].querySelector('.adj-label') 
+    ? msgs[msgs.length-1].textContent.replace('Dr. Ramírez','').trim()
+    : msgs[msgs.length-1].textContent;
+}
+
+function addMsg(type,text){
+  const chat=document.getElementById('chatScroll');
+  const d=document.createElement('div');
+  d.className='ai-msg '+type;
+  if(type==='adj'){
+    d.innerHTML='<div class="adj-label">Dr. Ramírez</div>'+text;
+  } else {
+    d.textContent=text;
+  }
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+  return d;
+}
+
+function addTypingIndicator(){
+  const chat=document.getElementById('chatScroll');
+  const d=document.createElement('div');
+  d.className='ai-msg adj'; d.id='typingIndicator';
+  d.innerHTML='<div class="adj-label">Dr. Ramírez</div><div class="typing-dots"><span></span><span></span><span></span></div>';
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function removeTypingIndicator(){
+  const el=document.getElementById('typingIndicator');
+  if(el) el.remove();
+}
+
+async function callGroq(){
+  adjTyping=true;
+  document.getElementById('adjSendBtn').disabled=true;
+  addTypingIndicator();
+
+  // Construir mensajes en formato OpenAI con system separado
+  const messages = [
+    { role: 'system', content: adjSystemPrompt },
+    ...adjHistory
+  ];
+
+  try {
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ messages })
+    });
+    const data=await res.json();
+    const reply=data.content.map(b=>b.type==='text'?b.text:'').join('').trim();
+    removeTypingIndicator();
+    addMsg('adj',reply);
+    // Guardar respuesta del asistente en el historial
+    adjHistory.push({role:'assistant',content:reply});
+  } catch(e){
+    removeTypingIndicator();
+    addMsg('sys','Error de conexión. Verifica tu conexión e intenta de nuevo.');
+  }
+
+  adjTyping=false;
+  document.getElementById('adjSendBtn').disabled=false;
+  document.getElementById('chatScroll').scrollTop=99999;
+}
+
+function resetAdjunto(){
+  adjHistory=[];
+  adjSystemPrompt='';
+  document.getElementById('chatScroll').innerHTML='';
+  document.getElementById('adjInputArea').style.display='none';
+  document.getElementById('scenarioSel').value='';
+  document.getElementById('customCaseWrap').style.display='none';
+}
+
+/* ═══════ TIPS ═══════ */
+(function renderTips(){
+  const c=document.getElementById('tipsContainer');
+  c.innerHTML=TIPS.map((t,i)=>`<div class="tip-card"><div><span class="tip-cat" style="background:${t.bg};color:${t.tc}">${t.cat}</span><div class="tip-text">${t.text}</div></div></div>`).join('');
+})();
+</script>
+</body>
+</html>
